@@ -1,0 +1,42 @@
+services:
+  # MailIQ Backend Service
+  - type: web
+    name: mailiq-backend
+    env: node
+    region: ohio
+    plan: free
+    buildCommand: "cd backend && npm install"
+    startCommand: "cd backend && npm start"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mailiq-db
+          property: connectionString
+      - key: FRONTEND_URL
+        sync: false # User needs to enter Vercel URL here in Render dashboard
+      - key: JWT_SECRET
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-1.5-flash
+
+databases:
+  # PostgreSQL Database for MailIQ
+  - name: mailiq-db
+    plan: free
+    region: ohio
+    databaseName: mailiq_db
+    user: mailiq_user

@@ -1,0 +1,236 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+@layer base {
+  :root {
+    /* Apple-style design tokens */
+    --apple-bg:          #f2f2f7;
+    --apple-bg-2:        #ffffff;
+    --apple-surface:     rgba(255, 255, 255, 0.72);
+    --apple-surface-2:   rgba(255, 255, 255, 0.55);
+    --apple-border:      rgba(0, 0, 0, 0.08);
+    --apple-border-2:    rgba(255, 255, 255, 0.6);
+    --apple-shadow-sm:   0 1px 3px rgba(0,0,0,0.06), 0 0 0 0.5px rgba(0,0,0,0.05);
+    --apple-shadow:      0 4px 16px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05), 0 0 0 0.5px rgba(0,0,0,0.04);
+    --apple-shadow-lg:   0 12px 40px rgba(0,0,0,0.10), 0 4px 12px rgba(0,0,0,0.06), 0 0 0 0.5px rgba(0,0,0,0.04);
+    --apple-blur:        blur(40px) saturate(180%);
+    --apple-blur-sm:     blur(20px) saturate(160%);
+    --brand:             #6366f1;
+    --brand-2:           #4f46e5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: var(--apple-bg);
+    color: #1d1d1f;
+    min-height: 100vh;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: rgba(99, 102, 241, 0.18);
+    color: #1d1d1f;
+  }
+
+  /* Premium scrollbar */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.25); }
+}
+
+@layer components {
+  /* ─── Apple Glass System ─── */
+
+  /* Heavy frosted glass — nav/sidebar */
+  .glass-nav {
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: var(--apple-blur);
+    -webkit-backdrop-filter: var(--apple-blur);
+    border-bottom: 0.5px solid rgba(0,0,0,0.1);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.8) inset, 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .glass-sidebar {
+    background: rgba(248, 248, 252, 0.88);
+    backdrop-filter: var(--apple-blur);
+    -webkit-backdrop-filter: var(--apple-blur);
+    border-right: 0.5px solid rgba(0,0,0,0.08);
+  }
+
+  /* Card glass — emails, panels */
+  .glass-card {
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: var(--apple-blur-sm);
+    -webkit-backdrop-filter: var(--apple-blur-sm);
+    border: 0.5px solid rgba(255,255,255,0.9);
+    box-shadow: var(--apple-shadow);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .glass-card:hover {
+    box-shadow: var(--apple-shadow-lg);
+    transform: translateY(-1px);
+  }
+
+  /* Elevated panel (modals, detail panes) */
+  .glass-panel {
+    background: rgba(255,255,255,0.78);
+    backdrop-filter: var(--apple-blur);
+    -webkit-backdrop-filter: var(--apple-blur);
+    border: 0.5px solid rgba(0,0,0,0.07);
+    box-shadow: var(--apple-shadow-lg);
+  }
+
+  /* List panel (email list middle column) */
+  .glass-list {
+    background: rgba(250,250,253,0.82);
+    backdrop-filter: var(--apple-blur-sm);
+    -webkit-backdrop-filter: var(--apple-blur-sm);
+    border-right: 0.5px solid rgba(0,0,0,0.07);
+  }
+
+  /* ─── Apple-style Buttons ─── */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 font-semibold tracking-tight;
+    @apply rounded-xl px-5 py-2.5 text-sm text-white;
+    @apply transition-all duration-200 select-none;
+    background: linear-gradient(180deg, #7c7ff5 0%, #4f46e5 100%);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.25) inset, 0 4px 12px rgba(99,102,241,0.35);
+    &:hover {
+      background: linear-gradient(180deg, #8b8ff7 0%, #5b52f0 100%);
+      box-shadow: 0 1px 0 rgba(255,255,255,0.25) inset, 0 6px 18px rgba(99,102,241,0.45);
+      transform: translateY(-0.5px);
+    }
+    &:active { transform: translateY(0); }
+    &:disabled { @apply opacity-50 cursor-not-allowed transform-none; }
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 font-medium text-sm;
+    @apply rounded-xl px-4 py-2 text-slate-600;
+    @apply hover:text-slate-900 transition-all duration-150;
+    @apply hover:bg-black/5 active:bg-black/10;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-1.5 font-semibold text-sm;
+    @apply rounded-xl px-4 py-2 text-rose-600;
+    @apply bg-rose-50 hover:bg-rose-100 border border-rose-100;
+    @apply transition-all duration-150;
+  }
+
+  /* ─── Apple Inputs ─── */
+  .input-field {
+    @apply w-full font-medium text-sm text-slate-900 placeholder-slate-400 outline-none;
+    @apply rounded-xl px-4 py-2.5 transition-all duration-200;
+    background: rgba(255,255,255,0.8);
+    border: 0.5px solid rgba(0,0,0,0.12);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04) inset;
+    &:focus {
+      background: rgba(255,255,255,1);
+      border-color: rgba(99,102,241,0.5);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.12), 0 1px 2px rgba(0,0,0,0.04) inset;
+    }
+  }
+
+  /* ─── Badges ─── */
+  .badge {
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full;
+    @apply text-xs font-semibold tracking-tight border;
+  }
+  .badge-deadline { @apply badge bg-rose-50 text-rose-700 border-rose-100; }
+  .badge-safe     { @apply badge bg-emerald-50 text-emerald-700 border-emerald-100; }
+  .badge-pending  { @apply badge bg-amber-50 text-amber-600 border-amber-100; }
+  .badge-called   { @apply badge bg-violet-50 text-violet-700 border-violet-100; }
+
+  /* ─── Typography ─── */
+  .text-gradient {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .label-xs {
+    @apply text-[11px] font-semibold uppercase tracking-widest text-slate-400;
+  }
+
+  /* ─── Apple-style Toggle ─── */
+  .toggle {
+    @apply relative inline-flex items-center cursor-pointer select-none;
+  }
+  .toggle input { @apply sr-only; }
+  .toggle-track {
+    @apply w-10 h-6 rounded-full transition-all duration-200 ease-in-out;
+    background: rgba(0,0,0,0.15);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15) inset;
+  }
+  .toggle input:checked ~ .toggle-track {
+    background: linear-gradient(180deg, #6ee7b7 0%, #10b981 100%);
+    box-shadow: 0 1px 3px rgba(16,185,129,0.3) inset;
+  }
+  .toggle-thumb {
+    @apply absolute left-1 top-1 w-4 h-4 rounded-full bg-white transition-transform duration-200;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2), 0 0.5px 1px rgba(0,0,0,0.12);
+  }
+  .toggle input:checked ~ .toggle-track + .toggle-thumb,
+  .toggle input:checked + .toggle-track + .toggle-thumb {
+    @apply translate-x-4;
+  }
+}
+
+@layer utilities {
+  /* ─── Apple-style background ─── */
+  .apple-bg {
+    background-color: #f2f2f7;
+    background-image: 
+      radial-gradient(at 40% 20%, hsla(250,100%,74%,0.3) 0px, transparent 50%),
+      radial-gradient(at 80% 0%, hsla(189,100%,56%,0.3) 0px, transparent 50%),
+      radial-gradient(at 0% 50%, hsla(355,100%,93%,0.5) 0px, transparent 50%),
+      radial-gradient(at 80% 50%, hsla(340,100%,76%,0.3) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, hsla(22,100%,77%,0.3) 0px, transparent 50%),
+      radial-gradient(at 80% 100%, hsla(242,100%,70%,0.3) 0px, transparent 50%),
+      radial-gradient(at 0% 0%, hsla(343,100%,76%,0.3) 0px, transparent 50%);
+    background-size: 200% 200%;
+    animation: meshFlow 20s ease infinite;
+  }
+  
+  @keyframes meshFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* ─── Animations ─── */
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideRight {
+    from { opacity: 0; transform: translateX(16px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.96); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .animate-fade-in    { animation: fadeIn    0.25s ease-out; }
+  .animate-slide-up   { animation: slideUp   0.3s  cubic-bezier(0.16,1,0.3,1); }
+  .animate-slide-right{ animation: slideRight 0.3s cubic-bezier(0.16,1,0.3,1); }
+  .animate-scale-in   { animation: scaleIn   0.25s cubic-bezier(0.34,1.56,0.64,1); }
+}
