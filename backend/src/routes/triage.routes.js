@@ -5,7 +5,7 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
 import { requireAuth } from '../middlewares/auth.middleware.js';
-import { handleValidationErrors } from '../middlewares/security.middleware.js';
+import { handleValidationErrors, asyncHandler } from '../middlewares/security.middleware.js';
 import { triageEmail } from '../services/ai.service.js';
 import { initiateDeadlineCall } from '../services/twilio.service.js';
 import { isCallAllowed, logCallTrigger } from '../services/circuitbreaker.service.js';
@@ -82,7 +82,7 @@ router.post(
         body('body').isString().trim().notEmpty().withMessage('Email body is required'),
     ],
     handleValidationErrors,
-    async (req, res) => {
+    asyncHandler(async (req, res) => {
         const { emailId, sender, senderEmail, subject, body: emailBody, headers = {} } = req.body;
 
         // ─── SECURITY PRE-FILTER ─────────────────────────────────────────────
@@ -222,7 +222,7 @@ router.post(
                 sid: callSid,
             },
         });
-    }
+    })
 );
 
 /**
@@ -230,7 +230,7 @@ router.post(
  * Returns all persisted triage results for the current user, keyed by gmail_message_id.
  * Used by the dashboard on load to restore badge states after a page refresh.
  */
-router.get('/results', requireAuth, async (req, res) => {
+router.get('/results', requireAuth, asyncHandler(async (req, res) => {
     const result = await query(
         `SELECT gmail_message_id, is_real_deadline, action_required,
                 deadline_datetime, reasoning, trigger_call, called
@@ -247,13 +247,13 @@ router.get('/results', requireAuth, async (req, res) => {
     }
 
     return res.status(200).json({ results: map });
-});
+}));
 
 /**
  * GET /api/triage/history
  * Returns call trigger history for the current user.
  */
-router.get('/history', requireAuth, async (req, res) => {
+router.get('/history', requireAuth, asyncHandler(async (req, res) => {
     const result = await query(
         `SELECT sender_email, subject, triggered_at
          FROM call_logs
@@ -263,13 +263,13 @@ router.get('/history', requireAuth, async (req, res) => {
         [req.user.userId]
     );
     return res.status(200).json({ history: result.rows });
-});
+}));
 
 /**
  * GET /api/triage/scheduled
  * Returns all pending scheduled calls for the current user.
  */
-router.get('/scheduled', requireAuth, async (req, res) => {
+router.get('/scheduled', requireAuth, asyncHandler(async (req, res) => {
     const result = await query(
         `SELECT id, sender_email, subject, fire_at, deadline_at, status, created_at
          FROM scheduled_calls
@@ -279,6 +279,6 @@ router.get('/scheduled', requireAuth, async (req, res) => {
         [req.user.userId]
     );
     return res.status(200).json({ scheduled: result.rows });
-});
+}));
 
 export default router;

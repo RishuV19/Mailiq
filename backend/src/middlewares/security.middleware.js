@@ -77,3 +77,10 @@ export const handleValidationErrors = (req, res, next) => {
     }
     next();
 };
+
+/**
+ * Wrap async Express 4 route handlers so rejected promises reach the error middleware
+ * instead of hanging the HTTP request until client timeout.
+ */
+export const asyncHandler = (fn) => (req, res, next) =>
+    Promise.resolve(fn(req, res, next)).catch(next);

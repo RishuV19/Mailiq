@@ -3,6 +3,7 @@
 
 import { Router } from 'express';
 import { requireAuth } from '../middlewares/auth.middleware.js';
+import { asyncHandler } from '../middlewares/security.middleware.js';
 import { getAuthUrl, exchangeCodeAndStoreTokens, fetchEmails } from '../services/gmail.service.js';
 import { query } from '../config/db.js';
 
@@ -71,7 +72,7 @@ router.get('/emails', requireAuth, async (req, res) => {
  * GET /api/gmail/status
  * Returns whether the user has connected their Gmail account.
  */
-router.get('/status', requireAuth, async (req, res) => {
+router.get('/status', requireAuth, asyncHandler(async (req, res) => {
     const result = await query(
         'SELECT gmail_email, updated_at FROM gmail_tokens WHERE user_id = $1',
         [req.user.userId]
@@ -81,38 +82,38 @@ router.get('/status', requireAuth, async (req, res) => {
         connected,
         email: connected ? result.rows[0].gmail_email : null,
     });
-});
+}));
 
 /**
  * DELETE /api/gmail/disconnect
  * Removes the user's stored Gmail tokens so they can reconnect with a different account.
  */
-router.delete('/disconnect', requireAuth, async (req, res) => {
+router.delete('/disconnect', requireAuth, asyncHandler(async (req, res) => {
     await query(
         'DELETE FROM gmail_tokens WHERE user_id = $1',
         [req.user.userId]
     );
     return res.status(200).json({ message: 'Gmail disconnected successfully.' });
-});
+}));
 
 
 /**
  * GET /api/gmail/filters
  * Returns the user's keyword filter headings.
  */
-router.get('/filters', requireAuth, async (req, res) => {
+router.get('/filters', requireAuth, asyncHandler(async (req, res) => {
     const result = await query(
         'SELECT id, keyword, heading FROM keyword_filters WHERE user_id = $1 ORDER BY created_at ASC',
         [req.user.userId]
     );
     return res.status(200).json({ filters: result.rows });
-});
+}));
 
 /**
  * POST /api/gmail/filters
  * Creates a new keyword → heading filter mapping.
  */
-router.post('/filters', requireAuth, async (req, res) => {
+router.post('/filters', requireAuth, asyncHandler(async (req, res) => {
     const { keyword, heading } = req.body;
     if (!keyword?.trim() || !heading?.trim()) {
         return res.status(400).json({ error: 'Both keyword and heading are required.' });
@@ -127,18 +128,18 @@ router.post('/filters', requireAuth, async (req, res) => {
         [req.user.userId, sanitizedKeyword, sanitizedHeading]
     );
     return res.status(201).json({ filter: result.rows[0] });
-});
+}));
 
 /**
  * DELETE /api/gmail/filters/:id
  * Removes a keyword filter. Scoped to the authenticated user.
  */
-router.delete('/filters/:id', requireAuth, async (req, res) => {
+router.delete('/filters/:id', requireAuth, asyncHandler(async (req, res) => {
     await query(
         'DELETE FROM keyword_filters WHERE id = $1 AND user_id = $2',
         [req.params.id, req.user.userId]
     );
     return res.status(200).json({ message: 'Filter removed.' });
-});
+}));
 
 export default router;

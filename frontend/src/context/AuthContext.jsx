@@ -35,8 +35,9 @@ export const AuthProvider = ({ children }) => {
     const confirmationRef = useRef(null);
     const firebaseIdTokenRef = useRef(null); // stored after OTP confirm, used for register
 
-    // Check for existing session on mount
+    // Check for existing session on mount and warm backend + Neon DB in parallel
     useEffect(() => {
+        api.get('/health').catch(() => {});
         const checkSession = async () => {
             try {
                 const { data } = await api.get('/auth/me');
@@ -98,7 +99,7 @@ export const AuthProvider = ({ children }) => {
             try {
                 const otpPromise = signInWithPhoneNumber(auth, fullPhone, recaptchaRef.current);
                 const timeoutPromise = new Promise((_, reject) =>
-                    setTimeout(() => reject(new Error('Verification timed out (reCAPTCHA or network blocked). Check Firebase Authorized Domains or try again.')), 20000)
+                    setTimeout(() => reject(new Error('Verification timed out (reCAPTCHA or network blocked). Please retry.')), 90000)
                 );
                 const confirmation = await Promise.race([otpPromise, timeoutPromise]);
                 confirmationRef.current = confirmation;

@@ -9,7 +9,7 @@ import bcrypt from 'bcryptjs';
 import admin from '../config/firebase.js';
 import { query } from '../config/db.js';
 import { issueSessionCookie, requireAuth } from '../middlewares/auth.middleware.js';
-import { authRateLimiter, handleValidationErrors } from '../middlewares/security.middleware.js';
+import { authRateLimiter, handleValidationErrors, asyncHandler } from '../middlewares/security.middleware.js';
 
 const router = Router();
 const BCRYPT_ROUNDS = 12;
@@ -30,7 +30,7 @@ router.post(
             .withMessage('Phone number is required'),
     ],
     handleValidationErrors,
-    async (req, res) => {
+    asyncHandler(async (req, res) => {
         const { phone } = req.body;
         const result = await query(
             'SELECT id, is_registered FROM users WHERE phone = $1',
@@ -38,7 +38,7 @@ router.post(
         );
         const exists = result.rows.length > 0 && result.rows[0].is_registered;
         return res.status(200).json({ exists }); // true = show password login; false = show OTP
-    }
+    })
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -61,7 +61,7 @@ router.post(
             .withMessage('Password must be at least 8 characters'),
     ],
     handleValidationErrors,
-    async (req, res) => {
+    asyncHandler(async (req, res) => {
         const { idToken, password } = req.body;
 
         // 1. Verify Firebase token
@@ -107,7 +107,7 @@ router.post(
             message: 'Account created successfully.',
             user: { id: user.id, phone: user.phone },
         });
-    }
+    })
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -129,7 +129,7 @@ router.post(
             .withMessage('Password is required'),
     ],
     handleValidationErrors,
-    async (req, res) => {
+    asyncHandler(async (req, res) => {
         const { phone, password } = req.body;
 
         // 1. Look up by phone
@@ -164,7 +164,7 @@ router.post(
             message: 'Login successful.',
             user: { id: user.id, phone: user.phone },
         });
-    }
+    })
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
