@@ -36,7 +36,7 @@ export const issueSessionCookie = (res, payload) => {
     res.cookie('mailiq_session', token, {
         httpOnly: true,            // Not accessible via JavaScript (prevents XSS token theft)
         secure: env.NODE_ENV === 'production', // HTTPS only in production
-        sameSite: 'strict',        // Prevent CSRF
+        sameSite: 'lax',           // Allows top-level OAuth redirects while protecting against CSRF
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in ms
         path: '/',
     });

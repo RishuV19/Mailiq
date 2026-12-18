@@ -21,9 +21,22 @@ export const helmetMiddleware = helmet({
     crossOriginEmbedderPolicy: false,
 });
 
-// --- CORS: only allow the verified frontend domain ---
+// --- CORS: allow verified frontend origin and same-deployment Vercel previews ---
+const allowedOrigins = new Set(
+    [
+        env.FRONTEND_URL,
+        process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
+        process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : null,
+    ].filter(Boolean)
+);
+
 export const corsMiddleware = cors({
-    origin: env.FRONTEND_URL,
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.has(origin)) {
+            return callback(null, true);
+        }
+        return callback(new Error(`Origin ${origin} not allowed by CORS`));
+    },
     credentials: true, // Required to send/receive HttpOnly cookies
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],

@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "buildCommand": "npm install --prefix backend && npm install --prefix frontend --include=dev && npm run build --prefix frontend",
+  "outputDirectory": "frontend/dist",
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/process-calls",
+      "schedule": "0 0 * * *"
+    }
+  ]
+}

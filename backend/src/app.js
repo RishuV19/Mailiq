@@ -7,8 +7,13 @@ import { helmetMiddleware, corsMiddleware, globalRateLimiter } from './middlewar
 import authRoutes from './routes/auth.routes.js';
 import gmailRoutes from './routes/gmail.routes.js';
 import triageRoutes from './routes/triage.routes.js';
+import { processPendingCalls } from './services/scheduler.service.js';
+import pool from './config/db.js';
 
 const app = express();
+
+// Trust reverse proxy headers (Vercel / Render) for accurate rate-limiting IP
+app.set('trust proxy', 1);
 
 // ─── Global Security Middleware ───────────────────────────────────────────────
 app.use(helmetMiddleware);
@@ -22,12 +27,39 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cookieParser());
 
 // ─── Health Check ─────────────────────────────────────────────────────────────
-app.get('/api/health', (req, res) => {
-    res.status(200).json({
-        status: 'ok',
-        service: 'mailiq-api',
-        timestamp: new Date().toISOString(),
-    });
+app.get('/api/health', async (req, res) => {
+    try {
+        await pool.query('SELECT 1');
+        return res.status(200).json({
+            status: 'ok',
+            service: 'mailiq-api',
+            database: 'connected',
+            timestamp: new Date().toISOString(),
+        });
+    } catch (err) {
+        return res.status(503).json({
+            status: 'degraded',
+            service: 'mailiq-api',
+            database: 'disconnected',
+            error: err.message,
+            timestamp: new Date().toISOString(),
+        });
+    }
+});
+
+// ─── Scheduled Calls Cron Endpoint (for Vercel Cron / external schedulers) ───
+app.get('/api/cron/process-calls', async (req, res) => {
+    const cronSecret = process.env.CRON_SECRET;
+    if (cronSecret && req.headers.authorization !== `Bearer ${cronSecret}`) {
+        return res.status(401).json({ error: 'Unauthorized' });
+    }
+    try {
+        await processPendingCalls();
+        return res.status(200).json({ ok: true, checkedAt: new Date().toISOString() });
+    } catch (err) {
+        console.error('[Cron] Failed to process pending calls:', err.message);
+        return res.status(500).json({ error: 'Failed to process scheduled calls.' });
+    }
 });
 
 // ─── API Routes ───────────────────────────────────────────────────────────────

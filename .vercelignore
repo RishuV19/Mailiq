@@ -1,0 +1,14 @@
+.git
+.venv
+node_modules
+backend/node_modules
+frontend/node_modules
+frontend/dist
+.vscode
+docs
+*.log
+.env
+.env.local
+backend/.env
+frontend/.env
+*firebase-adminsdk*.json

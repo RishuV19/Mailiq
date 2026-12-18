@@ -49,3 +49,6 @@ __pycache__/
 
 # Temp / scratch
 dump_schema.js
+
+.vercel
+.env*
