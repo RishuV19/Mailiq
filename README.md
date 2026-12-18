@@ -2,7 +2,7 @@
 
 <img src="docs/images/mailiq-hero.jpg" alt="MailIQ — AI-Powered Email Triage & Deadline Voice Alerts" width="100%" />
 
-# MailIQ (StackSprint)
+# MailIQ
 
 ### AI-Powered Email Triage & Deadline Voice-Alert SaaS
 
@@ -14,7 +14,7 @@
 [![Gemini AI](https://img.shields.io/badge/AI-Gemini%202.5%20Flash-6366f1?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev)
 [![PostgreSQL](https://img.shields.io/badge/Database-Neon%20PostgreSQL-336791?style=for-the-badge&logo=postgresql&logoColor=white)](https://neon.tech)
 
-**[Live Application](https://stacksprint-uv4q.vercel.app)** · **[API Health Check](https://stacksprint-uv4q.vercel.app/api/health)** · **[Repository](https://github.com/RishuV19/stacksprint)**
+**[Live Application](https://stacksprint-uv4q.vercel.app)** · **[API Health Check](https://stacksprint-uv4q.vercel.app/api/health)** · **[Repository](https://github.com/RishuV19/Mailiq)**
 
 </div>
 
@@ -72,7 +72,7 @@ flowchart LR
 ### Repository Structure
 
 ```text
-stacksprint/
+Mailiq/
 ├── api/
 │   └── index.mjs               # Vercel Serverless Express entry point (/api/*)
 ├── backend/
