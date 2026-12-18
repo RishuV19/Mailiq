@@ -52,11 +52,34 @@ export const AuthProvider = ({ children }) => {
 
     /** Initialize invisible reCAPTCHA on a DOM element. */
     const initRecaptcha = (containerId) => {
+        const el = document.getElementById(containerId);
+        if (!el) return;
         if (recaptchaRef.current) return;
         recaptchaRef.current = new RecaptchaVerifier(auth, containerId, {
             size: 'invisible',
             callback: () => { },
+            'expired-callback': () => {
+                try { recaptchaRef.current?.clear(); } catch {}
+                recaptchaRef.current = null;
+            },
         });
+    };
+
+    const mapFirebaseError = (err) => {
+        const code = err?.code || '';
+        if (code === 'auth/unauthorized-domain') {
+            return `Domain "${window.location.hostname}" is not authorized in Firebase Auth settings. Add it in Firebase Console → Authentication → Settings → Authorized domains.`;
+        }
+        if (code === 'auth/billing-not-enabled') {
+            return 'Firebase SMS OTP requires Blaze billing or a Firebase test phone number configured in Firebase Console.';
+        }
+        if (code === 'auth/too-many-requests') {
+            return 'Too many OTP attempts. Please wait a few minutes and try again.';
+        }
+        if (code === 'auth/invalid-phone-number') {
+            return 'Invalid phone number format. Please include your country code.';
+        }
+        return err?.response?.data?.error || err?.message || 'Authentication failed. Please try again.';
     };
 
     /**
@@ -69,11 +92,22 @@ export const AuthProvider = ({ children }) => {
         if (data.exists) {
             setStep(STEPS.PASSWORD_LOGIN); // returning user
         } else {
-            // New user — send OTP
-            if (!recaptchaRef.current) throw new Error('reCAPTCHA not initialized.');
-            const confirmation = await signInWithPhoneNumber(auth, fullPhone, recaptchaRef.current);
-            confirmationRef.current = confirmation;
-            setStep(STEPS.OTP);
+            // New user — send OTP with timeout guard so UI never hangs
+            if (!recaptchaRef.current) initRecaptcha('recaptcha-container');
+            if (!recaptchaRef.current) throw new Error('reCAPTCHA container not ready. Please refresh and try again.');
+            try {
+                const otpPromise = signInWithPhoneNumber(auth, fullPhone, recaptchaRef.current);
+                const timeoutPromise = new Promise((_, reject) =>
+                    setTimeout(() => reject(new Error('Verification timed out (reCAPTCHA or network blocked). Check Firebase Authorized Domains or try again.')), 20000)
+                );
+                const confirmation = await Promise.race([otpPromise, timeoutPromise]);
+                confirmationRef.current = confirmation;
+                setStep(STEPS.OTP);
+            } catch (err) {
+                try { recaptchaRef.current?.clear(); } catch {}
+                recaptchaRef.current = null;
+                throw new Error(mapFirebaseError(err));
+            }
         }
     };
 

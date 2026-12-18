@@ -22,17 +22,22 @@
 
 ## Screenshots
 
-### 1. Three-Panel Glassmorphic Inbox & AI Triage Breakdown
+### 1. Product Landing & Interactive Triage Simulator
+Showcases MailIQ's 3-stage pipeline with a live interactive inbox-to-call simulator before sign-in.
+
+![MailIQ Landing Page](docs/images/ss-landing.png)
+
+### 2. Three-Panel Glassmorphic Inbox & AI Triage Breakdown
 Inspects email threads grouped by sender pockets, highlights detected deadlines, displays Gemini's structured reasoning & required action, and tracks Twilio voice-call alerts.
 
 ![MailIQ Dashboard & AI Triage](docs/images/ss-dashboard.png)
 
-### 2. Opportunity Radar
+### 3. Opportunity Radar
 Continuously surfaces time-sensitive **Hackathons & Sprints**, **Internships**, **Scholarships & Grants**, and **Open Source Programs** directly from your inbox with urgency prioritization.
 
 ![MailIQ Opportunity Radar](docs/images/ss-radar.png)
 
-### 3. Two-Mode Phone Authentication
+### 4. Two-Mode Phone Authentication
 First-time users verify via **Firebase Phone OTP + invisible reCAPTCHA** and set a password; returning users sign in directly with phone + password backed by `HttpOnly` JWT session cookies.
 
 ![MailIQ Authentication Flow](docs/images/ss-login.png)
